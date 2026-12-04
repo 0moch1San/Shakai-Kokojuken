@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高校受験 社会一問一答</title>
+<style>
+:root{--ink:#1f2a44;--sub:#5a6781;--hl:#ffd84d;--ok:#1f8a5b;--ng:#d64545;--grid:#cfe0ee}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f7fafc linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;font-family:"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}
+.w{max-width:680px;margin:0 auto;padding:18px 14px 60px}h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.6rem;margin:6px 0}
+h1 span{background:linear-gradient(transparent 60%,var(--hl) 60%)}.sub{color:var(--sub);font-size:.9rem}
+.card{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--hl)}.chip small{color:var(--sub)}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:9px 18px;font:inherit;cursor:pointer}
+.btn.s{background:#fff;color:var(--ink)}.btn:disabled{opacity:.4}.btn.ok{background:var(--ok);border-color:var(--ok)}.btn.ng{background:var(--ng);border-color:var(--ng)}
+button:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+h3{font-size:.95rem;margin:12px 0 2px}.q{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.4rem;min-height:5em;margin:8px 0}
+.a{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.5rem;background:#fff8d6;border:2px dashed var(--ink);border-radius:6px;padding:8px 12px;margin:8px 0}
+.bar{height:8px;background:#e3edf5;border-radius:4px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.opts{display:grid;gap:8px;margin:8px 0}.opts button{text-align:left;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:10px 12px;font:inherit;cursor:pointer}.opts button:disabled{color:var(--ink);cursor:default}.opts button.c{background:#e8f6ef;border-color:var(--ok)}.opts button.x{background:#fdecec;border-color:var(--ng)}
+.hide{display:none}li{margin-bottom:4px}
+</style></head><body><div class="w">
+<h1><span>高校受験 社会一問一答</span></h1>
+<p class="sub">地理・歴史・公民を、学年・章・単元ごとに練習できます。学年は教科書の進み方の目安です。</p>
+<section id="setup">
+ <div class="card"><div class="chips" id="fields"></div><div class="chips" id="grades"></div><div id="units"></div>
+  <div class="row"><button class="btn s" id="allU">この分野をすべて選ぶ</button><button class="btn s" id="noU">選択をクリア</button></div></div>
+ <div class="card"><b>出題方法</b><div class="chips" id="modes"></div><b>出題数</b><div class="chips" id="counts"></div>
+  <div class="row"><button class="btn" id="start">スタート</button><span class="sub" id="msg"></span></div></div>
+ <div class="card"><b>復習</b><p class="sub" style="margin:2px 0 6px">これまでにまちがえた問題をまとめて練習できます。正解すると、リストから自動で消えます(出題方法は上の設定に従います)。</p><button class="btn s" id="review">まちがえた問題をまとめて復習</button></div>
+</section>
+<section id="quiz" class="hide"><div class="sub" id="pn"></div><div class="bar"><i id="pb"></i></div>
+ <div class="card"><div class="sub" id="tp"></div><div class="q" id="qq"></div><div class="a hide" id="aa"></div><div class="opts hide" id="opts"></div><div class="sub hide" id="fbm" style="font-size:1.05rem;color:var(--ink)"></div>
+  <div class="row"><button class="btn" id="show">答えを見る</button>
+  <button class="btn ok hide" id="yes">○ おぼえた</button><button class="btn ng hide" id="no">× まだ</button>
+  <button class="btn hide" id="nxt">次の問題</button><button class="btn s" id="quit">やめる</button></div></div></section>
+<section id="result" class="hide"><div class="card"><h2 id="rs"></h2><div id="wrong"></div>
+ <div class="row"><button class="btn" id="retry">まちがえた問題だけもう一度</button><button class="btn s" id="home">単元をえらびなおす</button></div></div></section>
+</div>
+<script>window.QUIZ=[];function Q(f,g,c,u,q){var e=QUIZ.find(function(x){return x.f===f&&x.u===u});if(e)e.q=e.q.concat(q);else QUIZ.push({f:f,g:g,c:c,u:u,q:q});}</script>
+<script src="data/chiri.js"></script><script src="data/rekishi.js"></script><script src="data/koumin.js"></script><script src="data/chiri2.js"></script><script src="data/rekishi2.js"></script><script src="data/koumin2.js"></script><script src="data/chiri3.js"></script><script src="data/rekishi3.js"></script><script src="data/koumin3.js"></script><script src="data/chiri4.js"></script><script src="data/rekishi4.js"></script><script src="data/koumin4.js"></script><script src="data/chiri5.js"></script><script src="data/rekishi5.js"></script><script src="data/koumin5.js"></script><script src="data/chiri6.js"></script><script src="data/rekishi6.js"></script><script src="data/koumin6.js"></script><script src="data/chiri7.js"></script><script src="data/rekishi7.js"></script><script src="data/koumin7.js"></script>
+<script>
+const nm=s=>s.replace(/^[\d\-〜]+章?\s*/,''),$=id=>document.getElementById(id),KEY='shakai_drill_v1',FS=['地理','歴史','公民'];
+let F='地理',G=0,sel=new Set(),N=10,S=null,M='card';
+const ld=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},sv=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const chip=(t,on,fn)=>{const b=document.createElement('button');b.className='chip';b.innerHTML=t;b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
+function setup(){
+ const f=$('fields');f.innerHTML='';FS.forEach(x=>f.appendChild(chip(x,x===F,()=>{F=x;setup()})));
+ const g=$('grades');g.innerHTML='';[[0,'全学年'],[1,'中1'],[2,'中2'],[3,'中3']].forEach(([v,t])=>g.appendChild(chip(t,G===v,()=>{G=v;setup()})));
+ const st=ld(),u=$('units');u.innerHTML='';const bx={};
+ QUIZ.map((x,i)=>i).filter(i=>QUIZ[i].f===F&&(!G||QUIZ[i].g===G)).sort((a,b)=>QUIZ[a].u.localeCompare(QUIZ[b].u,'ja',{numeric:true})).forEach(i=>{const x=QUIZ[i];
+  if(!bx[x.c]){const h=document.createElement('h3');h.textContent=`${nm(x.c)}(中${x.g}目安)`;u.appendChild(h);const d=document.createElement('div');d.className='chips';u.appendChild(d);bx[x.c]=d}
+  const s=st[x.u],r=s&&s.n?` ${Math.round(s.ok/s.n*100)}%`:'';
+  bx[x.c].appendChild(chip(`${nm(x.u)}<small>(${x.q.length}問${r})</small>`,sel.has(i),()=>{sel.has(i)?sel.delete(i):sel.add(i);setup()}))});
+ const c=$('counts');c.innerHTML='';[10,20,0].forEach(n=>c.appendChild(chip(n?n+'問':'全部',N===n,()=>{N=n;setup()})));
+ const m=$('modes');m.innerHTML='';[['card','一問一答'],['mc','4択クイズ']].forEach(([v,t])=>m.appendChild(chip(t,M===v,()=>{M=v;setup()})));
+ const wn=wrongItems().length;$('review').disabled=!wn;$('review').textContent=`まちがえた問題をまとめて復習(${wn}問)`;
+ const tot=[...sel].reduce((a,i)=>a+QUIZ[i].q.length,0);$('start').disabled=!tot;$('msg').textContent=tot?`選択中: ${tot}問`:'単元を選んでください';
+}
+function show(id){['setup','quiz','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));scrollTo(0,0)}
+const WK='shakai_wrong_v1',ldw=()=>{try{return JSON.parse(localStorage.getItem(WK))||{}}catch(e){return{}}},svw=w=>{try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}};
+const mk=(x,i,p)=>({f:x.f,u:x.u,i:i,q:p[0],a:p[1],k:x.u+'|'+p[0]}),shuf=a=>a.slice().sort(()=>Math.random()-.5);
+function wrongItems(){const w=ldw(),r=[];QUIZ.forEach((x,i)=>x.q.forEach(p=>{if(w[x.u+'|'+p[0]])r.push(mk(x,i,p))}));return r}
+function dists(it){
+ if(it.a.indexOf('→')>=0){const parts=it.a.split('→'),out=new Set();let n=0;while(out.size<3&&n++<60){const s=shuf(parts).join('→');if(s!==it.a)out.add(s)}return [...out]}
+ const x=QUIZ[it.i],seen=new Set([it.a]),res=[];
+ const tiers=[QUIZ.filter(y=>y.u===x.u),QUIZ.filter(y=>y.c===x.c&&y.f===x.f),QUIZ.filter(y=>y.f===x.f)];
+ for(const t of tiers){
+  const pool=[],qk=s=>s.replace(/[?？]$/,'').slice(-3),mk3=qk(it.q),mk2=mk3.slice(-2),la=it.a.slice(-1),dg=/[0-9]/.test(it.a);
+  t.forEach(y=>y.q.forEach(p=>{const a=p[1];if(seen.has(a)||a.indexOf('→')>=0||it.q.indexOf(a)>=0||a.indexOf(it.a)>=0||it.a.indexOf(a)>=0)return;pool.push({a:a,q:p[0]})}));
+  pool.map(o=>{const k=qk(o.q);return {a:o.a,s:Math.abs(o.a.length-it.a.length)+Math.random()*2-(k===mk3?6:k.slice(-2)===mk2?3:0)-(o.a.slice(-1)===la?3:0)+(/[0-9]/.test(o.a)!==dg?5:0)}}).sort((p,q)=>p.s-q.s).forEach(o=>{if(res.length<3&&!seen.has(o.a)){seen.add(o.a);res.push(o.a)}});
+  if(res.length>=3)break}
+ return res}
+function begin(items){S={items:items,i:0,ok:0,bad:[]};show('quiz');next()}
+function next(){
+ if(S.i>=S.items.length)return fin();const it=S.items[S.i];
+ $('pn').textContent=`${S.i+1} / ${S.items.length}問`;$('pb').style.width=S.i/S.items.length*100+'%';
+ $('tp').textContent=`${it.f} ${nm(it.u)}`;$('qq').textContent=it.q;$('aa').textContent=it.a;
+ ['aa','yes','no','nxt','opts','fbm'].forEach(id=>$(id).classList.add('hide'));
+ const d=M==='mc'?dists(it):[];
+ if(d.length>=2){
+  const box=$('opts');box.innerHTML='';
+  shuf([it.a].concat(d)).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>pickOpt(b,t===it.a);box.appendChild(b)});
+  box.classList.remove('hide');$('show').classList.add('hide');
+ }else $('show').classList.remove('hide');
+}
+function pickOpt(b,ok){
+ const it=S.items[S.i];[...$('opts').children].forEach(x=>{x.disabled=true;if(x.textContent===it.a)x.classList.add('c')});
+ if(!ok)b.classList.add('x');
+ $('fbm').textContent=ok?'正解!':'おしい… 答え: '+it.a;$('fbm').classList.remove('hide');
+ record(ok);$('nxt').classList.remove('hide');$('nxt').focus()}
+function record(ok){const it=S.items[S.i],st=ld(),s=st[it.u]=st[it.u]||{ok:0,n:0},w=ldw();s.n++;
+ if(ok){s.ok++;S.ok++;delete w[it.k]}else{S.bad.push(it);w[it.k]=1}sv(st);svw(w)}
+function mark(ok){record(ok);S.i++;next()}
+function fin(){show('result');$('rs').textContent=`結果: ${S.ok} / ${S.items.length}`;
+ $('wrong').innerHTML=S.bad.length?'<b>まちがえた問題</b><ul>'+S.bad.map(b=>`<li>${b.q}<br>→ <b>${b.a}</b></li>`).join('')+'</ul>':'<p>全問おぼえました!</p>';
+ $('retry').classList.toggle('hide',!S.bad.length)}
+$('show').onclick=()=>{$('aa').classList.remove('hide');$('show').classList.add('hide');$('yes').classList.remove('hide');$('no').classList.remove('hide')};
+$('nxt').onclick=()=>{S.i++;next()};$('review').onclick=()=>{const a=shuf(wrongItems());if(a.length)begin(a)};
+$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);
+$('quit').onclick=()=>{setup();show('setup')};$('home').onclick=()=>{setup();show('setup')};
+$('retry').onclick=()=>begin(S.bad.slice().sort(()=>Math.random()-.5));
+$('allU').onclick=()=>{QUIZ.forEach((x,i)=>{if(x.f===F)sel.add(i)});setup()};$('noU').onclick=()=>{sel.clear();setup()};
+$('start').onclick=()=>{let a=[];sel.forEach(i=>{const x=QUIZ[i];x.q.forEach(p=>a.push(mk(x,i,p)))});
+ a.sort(()=>Math.random()-.5);if(N)a=a.slice(0,N);begin(a)};
+setup();
+</script></body></html>
